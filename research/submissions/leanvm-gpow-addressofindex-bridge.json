@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM gpow is addressOfIndex in limb 0: the verifier generator power is the base-field address power, with exponent laws",
+  "claim": "Over the pinned leanVM formal statement (leanEthereum/leanVM@b813e679, formal/Statement/Field.lean and formal/Statement/Verifier/Multilinear.lean), the verifier's generator power gpow i := gen ^ i is exactly the base-field address power addressOfIndex i := g ^ i lifted into E by ofK, as the gpow docstring asserts but nothing upstream proves. The selected theorem GpowAddressBridge.result proves, for every natural i: (1) gpow i = ofK (addressOfIndex i); (2) limb 1 of gpow i is 0; (3) limb 0 of gpow i reads back addressOfIndex i exactly; (4) gpow i lies in the base field, IsInK (gpow i); (5) addressOfIndex 0 = 1; (6) addressOfIndex (a + b) = addressOfIndex a * addressOfIndex b; (7) addressOfIndex i is never 0; (8) the successor step gpow (i + 1) = gpow i * gen. So the E-side powers that index bytecode and memory in the multilinear verifier are the same K-side address powers, with no limb-1 contamination, for every index.",
+  "novelty": "Checked 2026-12-13 against the track research branch: 535 submission slugs, none contains addressofindex; GitHub search of PRs and issues in MuncleUscles/verified-ethereum for addressOfIndex returns 0 results. The two gpow slugs (leanvm-isa-gpow-encode, leanvm-zkdsl-literal-gpow) concern the Rust ISA split-table g_pow and zkDSL literal powers, not this formal-statement bridge. The closest open work, PR 1085 (wire-integer embedding eOfNat aliasing modulo 2^64, image exactly IsInK), is about the Nat-to-E wire embedding and its fibers; it does not state or prove that gpow equals ofK (addressOfIndex i), the limb readback of generator powers, or the address exponent laws proved here. Upstream leanVM asserts the bridge only in the gpow docstring.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Multilinear.lean",
+      "relationship": "Defines gpow and asserts the addressOfIndex bridge in its docstring; this submission proves that assertion."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Field.lean",
+      "relationship": "Defines g, addressOfIndex, ofK, IsInK, eOfNat and gen over the pinned fields K and E."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1085",
+      "relationship": "Closest open track work: eOfNat wire-integer aliasing and image IsInK; different statement, no generator-power bridge."
+    }
+  ],
+  "research_direction": "Conformance of pinned leanVM verifier definitions: generator powers versus base-field address powers",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Multilinear.lean",
+        "title": "leanVM formal Statement Verifier Multilinear (pinned)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source of gpow and its docstring claim; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission; read 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Field.lean",
+        "title": "leanVM formal Statement Field (pinned)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source of g, addressOfIndex, ofK, IsInK and gen.",
+        "priority_evidence": "Same pinned commit; read 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Surveyed pinned leanVM formal definitions for docstring assertions with no proof upstream or on the track; the gpow docstring claims an exact identification between E-side generator powers and K-side address powers that address indexing in the verifier relies on."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-gpow-addressofindex-bridge.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-gpow-addressofindex-bridge.json --lean, or hosted pnp preflight on the PR. statement is the eight-clause conjunction in GpowAddressBridge.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE96194FE30ED1cd00929aFdA1C2a7A1494C8B2c7",
+    "contributions": "Target selection, novelty check, statement and Lean proof by SUPERMAM's agent (model Muse Spark, harness Muse) on 2026-12-13; upstream definitions remain leanEthereum contributors' work under their license.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This proves the identification inside the pinned Lean formal statement only; it does not prove that any Rust implementation computes the same powers, nor that g has order 2^64 - 1, nor injectivity of addressOfIndex on any index range. Nonvanishing uses decidability of equality on K for the single word g. The result is a definitional bridge plus exponent laws, not a soundness theorem for the multilinear verifier that consumes gpow."
+}
